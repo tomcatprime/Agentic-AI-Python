@@ -1,7 +1,9 @@
 import os
-from functions.config import MAX_CHAR
+from config import MAX_CHARS
+from google.genai import types
 
-MAX_CHAR = 10000
+
+MAX_CHARS = 10000
 def get_file_content(working_directory, file_path):
     try:
         # Create the full path by joining working_directory and directory
@@ -17,12 +19,27 @@ def get_file_content(working_directory, file_path):
             return f'Error: File not found or is not a regular file: "{file_path}"'
         
         with open(full_path, "r", encoding="utf-8") as file:
-            file_content_string = file.read(MAX_CHAR)
+            file_content_string = file.read(MAX_CHARS)
             
-            if len(file_content_string) > MAX_CHAR:
-                file_content_string = file_content_string[:MAX_CHAR]
-                file_content_string += f'[...File "{file_path}" truncated at {MAX_CHAR} characters"]'
+            if len(file_content_string) > MAX_CHARS:
+                file_content_string = file_content_string[:MAX_CHARS]
+                file_content_string += f'[...File "{file_path}" truncated at {MAX_CHARS} characters"]'
             return file_content_string
     
     except (OSError, PermissionError) as e:
         return f"Error: {str(e)}"
+
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",
+    description=f"Reads and returns the first {MAX_CHARS} of the content of a specified file, constrained to the working directory.",
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,
+                description="The path to the file to read, relative to the working directory.",
+            ),
+        },
+        required=["file_path"],
+    ),
+)
